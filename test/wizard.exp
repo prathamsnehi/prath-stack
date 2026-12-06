@@ -1,0 +1,47 @@
+set timeout 8
+set stty_init "rows 40 columns 120"
+set cli [lindex $argv 0]
+set workspace [lindex $argv 1]
+set env(TERM) xterm
+proc see {pattern} {expect -exact $pattern {} timeout {exit 1} eof {exit 1}}
+proc key {s} {after 100; send -- $s}
+proc finish {status} {
+    expect eof {} timeout {exit 1}
+    if {[lindex [wait] 3] != $status} {exit 1}
+}
+
+spawn node $cli
+see "Workspace directory"
+key "$workspace\r"
+see "Choose agents"
+key " "
+key "\r"
+see "Choose skills"
+# Toggle the Essentials group off, then select plan-critic alone.
+key " "
+key "\033\[B"
+key " "
+key "\r"
+see "Install 1 skill"
+key "y"
+finish 0
+
+set folder "$workspace/.agents/skills/plan-critic"
+if {![file exists "$folder/SKILL.md"] || [file exists "$workspace/.agents/skills/lean-code"]} {exit 1}
+set local [open "$folder/local.txt" w]
+close $local
+
+foreach answer {"\r" "y"} {
+    spawn node $cli init --dir $workspace --agents codex --skills plan-critic --yes
+    see "remove local.txt"
+    see "Replace the entire"
+    key $answer
+    finish 0
+    if {[file exists "$folder/local.txt"] != ($answer == "\r")} {exit 1}
+}
+
+spawn node $cli init --dir $workspace --agents claude-code --categories essentials
+see "Install 2 skill"
+key "\003"
+finish 130
+if {[file exists "$workspace/.claude"]} {exit 1}

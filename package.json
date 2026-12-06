@@ -1,0 +1,28 @@
+{
+  "name": "prath-stack",
+  "version": "0.1.0",
+  "description": "Install portable coding agent skills into a workspace",
+  "type": "module",
+  "bin": {
+    "prath-stack": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/",
+    "skills/"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "5.9"
+  }
+}
