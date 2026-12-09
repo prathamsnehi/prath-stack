@@ -1,0 +1,81 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'prathamsnehi/prath-stack' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+
+      - name: Check whether the version is already published
+        id: release
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          import { appendFileSync, readFileSync } from 'node:fs';
+
+          const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
+          const raw = execFileSync('npm', ['view', name, 'versions', '--json', '--prefer-online'], { encoding: 'utf8' });
+          const versions = [JSON.parse(raw)].flat();
+          if (!versions.length || !versions.every(item => typeof item === 'string')) {
+            throw new Error('Could not read published npm versions.');
+          }
+          const alreadyPublished = versions.includes(version);
+          console.log(alreadyPublished ? `${name}@${version} is already published. Skipping.` : `Preparing ${name}@${version}.`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `publish=${!alreadyPublished}\n`);
+          JS
+
+      - name: Install dependencies and run tests
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
+      - name: Pack and exercise the installed CLI
+        id: pack
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          filename="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
+          tarball="$RUNNER_TEMP/$filename"
+          smoke_dir="$(mktemp -d "$RUNNER_TEMP/prath-stack-smoke.XXXXXX")"
+          printf '{"private":true}\n' > "$smoke_dir/package.json"
+          npm --prefix "$smoke_dir" install --ignore-scripts --no-audit --no-fund "$tarball"
+          categories="$(node --input-type=module -e 'import { categories } from "./dist/catalog.js"; console.log(categories.map(category => category.id).join(","))')"
+          "$smoke_dir/node_modules/.bin/prath-stack" init --dir "$smoke_dir" \
+            --agents codex --categories "$categories" --yes
+          diff -r skills "$smoke_dir/.agents/skills"
+          printf 'tarball=%s\n' "$tarball" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the tested tarball
+        if: steps.release.outputs.publish == 'true'
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          main_sha="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo "::notice::main moved since this run started. The newer commit can publish."
+            exit 0
+          fi
+          npm publish "$TARBALL" --access public

@@ -35,6 +35,19 @@ test("preview, shared locations, combined selection and identical rerun", t => {
   assert.match(ok(run(dir, ...all, "--yes")), /skipped 6/);
 });
 
+test("ui-design installs extract-taste and its helper files", t => {
+  const dir = fixture(t);
+  assert.match(ok(run(dir, "--agents", "codex", "--categories", "ui-design", "--yes")), /Added 1/);
+  const installed = join(dir, ".agents/skills");
+  assert.deepEqual(readdirSync(installed), ["extract-taste"]);
+  for (const file of ["SKILL.md", "LICENSE", "measure.mjs", "canvas/index.html", "canvas/canvas.js"]) {
+    assert.deepEqual(
+      readFileSync(join(installed, "extract-taste", file)),
+      readFileSync(join(root, "skills/extract-taste", file)),
+    );
+  }
+});
+
 test("invalid and incomplete unattended requests never write", t => {
   const dir = fixture(t);
   for (const args of [[], ["--yes"], all, ["oops"], [...all, "--agents", "unknown"],

@@ -6,16 +6,22 @@ export const agents = [
 
 export const categories = [
   {
-    id: "essentials", label: "Essentials", selected: true,
+    id: "essentials", selected: true,
     skills: [
       { id: "plan-critic", summary: "Challenge consequential planning decisions" },
       { id: "lean-code", summary: "Write simple, readable, complete code" },
     ],
   },
   {
-    id: "mobile-design", label: "Mobile Design", selected: false,
+    id: "mobile-design", selected: false,
     skills: [
       { id: "mobile-design", summary: "Design for the user's immediate task" },
+    ],
+  },
+  {
+    id: "ui-design", selected: false,
+    skills: [
+      { id: "extract-taste", summary: "Turn a visual reference into an editable design canvas" },
     ],
   },
 ];

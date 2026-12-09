@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Griffin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@300;400&amp;family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,300&amp;display=swap">
+<style>
+  :root { --canvas: #141414; --canvas-ink: #a8a6a3; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1); }
+  :root {
+    --taste-ground: #0c0c0b;
+    --taste-panel: #1a1918;
+    --taste-display: #ffffff;
+    --taste-ink: #f9f5ef;
+    --taste-ink-soft: #d4cfc6;
+    --taste-muted: #959089;
+    --taste-line: #363533;
+    --taste-action: #e6e1d9;
+    --taste-positive: #85eda5;
+    --taste-serif: "Newsreader", Georgia, serif;
+    --taste-sans: "Inter", system-ui, sans-serif;
+    --taste-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · GRIFFIN
+Source: https://www.griffin.com/ · captured 2026-12-07 in Browser · desktop 1280 × 720, mobile viewport 390 × 844
+Feels: Stately and technical, with chalk-white serif type, warm black, and tiny currency marks moving like weather.
+Rules:
+  - Use #0c0c0b as the ground, #fff for display, #d4cfc6 for body and #959089 for quiet text. Reserve #85eda5 for status.
+  - Set the hero serif at 300, 72/72px and −0.02em. Set its 40/44px section headings and 24/32px menu rows at −0.05em.
+  - Set supporting copy at 300, 20/28px. Give utility text uppercase mono at 400, 12/16px and +0.06em.
+  - Keep hero copy to ≈53% of the content width. After ≈40px of breathing room, run a 252px glyph field edge to edge.
+  - Use 1px #363533 rules, 40px pill actions with 20px inline padding, and a 300ms left-to-right hover fill.
+  - Lay the glyph field on a ≈12 × 14px grid, and give announcement dots a 3s soft ring pulse.
+Swaps: Cambon → Newsreader, Söhne → Inter, Söhne Mono → IBM Plex Mono. Open faces take the same roles and weights.
+Avoid: cool grey text, heavy display weights, glow behind headlines, bright color on primary actions.
+Measurement: Glyph motion and layer travel read by eye. Live samples loop the glyph field and the scroll-led layer reveal.
+Reference: source.jpg is the reference, excluded from Git. Remove it before sharing.
+-->
+
+<template id="source" data-name="Source · Griffin homepage, 1280 × 720" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink-soft); font: 12px/16px var(--taste-mono); }
+    figure { margin: 0; }
+    img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 12px 18px; border-top: 1px solid var(--taste-line); }
+    .missing { display: grid; place-items: center; aspect-ratio: 16/9; }
+    [hidden] { display: none; }
+  </style>
+  <figure>
+    <img src="source.jpg" width="1280" height="720" alt="Griffin’s desktop homepage, with a large serif headline over a moving grid of currency characters">
+    <div class="missing" hidden>Local reference image unavailable</div>
+    <figcaption>griffin.com · 1280 × 720 · 7 December 2026</figcaption>
+  </figure>
+</template>
+
+<template id="palette" data-name="Palette · warm black, stone and mint" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 14px/20px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 80px; border: 1px solid var(--taste-line); }
+    .strip i { flex: var(--share); background: var(--chip); }
+    .key { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px 16px; padding: 0; margin: 24px 0 0; list-style: none; }
+    .key li { display: grid; grid-template-columns: 12px 1fr; gap: 2px 8px; align-items: center; }
+    .key i { width: 12px; height: 12px; background: var(--chip); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+    .key code { font: 12px/16px var(--taste-mono); }
+    .key span { grid-column: 2; color: var(--taste-muted); font-size: 12px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Approximate relative use of colors in Griffin’s interface, excluding photography">
+      <i style="--chip:var(--taste-ground);--share:84"></i><i style="--chip:var(--taste-panel);--share:4"></i>
+      <i style="--chip:var(--taste-line);--share:2.5"></i><i style="--chip:#514e4b;--share:.5"></i><i style="--chip:var(--taste-muted);--share:2"></i>
+      <i style="--chip:#c2bcb2;--share:.5"></i><i style="--chip:var(--taste-ink-soft);--share:1.5"></i><i style="--chip:var(--taste-action);--share:1.5"></i>
+      <i style="--chip:var(--taste-ink);--share:1"></i><i style="--chip:var(--taste-display);--share:1"></i>
+      <i style="--chip:#fdfcf9;--share:.5"></i><i style="--chip:var(--taste-positive);--share:.5"></i>
+      <i style="--chip:#7bcac4;--share:.25"></i><i style="--chip:#c69cf3;--share:.25"></i><i style="--chip:#ed978f;--share:.25"></i>
+    </div>
+    <ul class="key">
+      <li style="--chip:var(--taste-ground)"><i></i><code>#0c0c0b</code><span>page and cards</span></li>
+      <li style="--chip:var(--taste-panel)"><i></i><code>#1a1918</code><span>switch track</span></li>
+      <li style="--chip:var(--taste-line)"><i></i><code>#363533</code><span>rules and outlines</span></li>
+      <li style="--chip:#514e4b"><i></i><code>#514e4b</code><span>icon tile outlines</span></li>
+      <li style="--chip:var(--taste-muted)"><i></i><code>#959089</code><span>quiet labels</span></li>
+      <li style="--chip:#c2bcb2"><i></i><code>#c2bcb2</code><span>inactive switch label</span></li>
+      <li style="--chip:var(--taste-ink-soft)"><i></i><code>#d4cfc6</code><span>body copy</span></li>
+      <li style="--chip:var(--taste-action)"><i></i><code>#e6e1d9</code><span>filled action</span></li>
+      <li style="--chip:var(--taste-ink)"><i></i><code>#f9f5ef</code><span>navigation and UI</span></li>
+      <li style="--chip:var(--taste-display)"><i></i><code>#ffffff</code><span>display headings</span></li>
+      <li style="--chip:#fdfcf9"><i></i><code>#fdfcf9</code><span>hover fill and thumb</span></li>
+      <li style="--chip:var(--taste-positive)"><i></i><code>#85eda5</code><span>success and syntax</span></li>
+      <li style="--chip:#7bcac4"><i></i><code>#7bcac4</code><span>active diagram markers ≈</span></li>
+      <li style="--chip:#c69cf3"><i></i><code>#c69cf3</code><span>code variables ≈</span></li>
+      <li style="--chip:#ed978f"><i></i><code>#ed978f</code><span>code flags ≈</span></li>
+    </ul>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · serif, grotesk and mono" data-w="592">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 14px/20px var(--taste-sans); }
+    .specimens { padding: 8px 28px; }
+    section { display: grid; grid-template-columns: 132px 1fr; gap: 18px; padding: 20px 0; align-items: center; border-bottom: 1px solid var(--taste-line); }
+    section:last-child { border-bottom: 0; }
+    .large { font: 300 82px/1 var(--face); letter-spacing: -.04em; }
+    .mono .large { font-weight: 400; }
+    h3 { margin: 0 0 7px; font: 400 12px/16px var(--taste-mono); color: var(--taste-muted); }
+    .alphabet { margin: 0 0 8px; font: 400 15px/19px var(--face); overflow-wrap: anywhere; }
+    .serif .alphabet { font-weight: 300; }
+    .weight { margin: 2px 0 0; font-family: var(--face); font-size: 15px; }
+    .weight span { margin-left: 7px; color: var(--taste-muted); font: 11px/16px var(--taste-mono); }
+    .light { font-weight: 300; }
+    .medium { font-weight: 500; }
+  </style>
+  <div class="specimens">
+    <section class="serif" style="--face:var(--taste-serif)">
+      <div class="large" aria-hidden="true">Aa</div>
+      <div>
+        <h3>Cambon → Newsreader</h3>
+        <p class="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+        <p class="weight light">Open to change <span>300 · display and section titles</span></p>
+        <p class="weight light"><em>Made to last</em> <span>300 italic · emphasis</span></p>
+      </div>
+    </section>
+    <section style="--face:var(--taste-sans)">
+      <div class="large" aria-hidden="true">Aa</div>
+      <div>
+        <h3>Söhne → Inter</h3>
+        <p class="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+        <p class="weight light">Ready for the next step <span>300 · hero copy</span></p>
+        <p class="weight">Account activity <span>400 · labels and body</span></p>
+      </div>
+    </section>
+    <section class="mono" style="--face:var(--taste-mono)">
+      <div class="large" aria-hidden="true">Aa</div>
+      <div>
+        <h3>Söhne Mono → IBM Plex Mono</h3>
+        <p class="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</p>
+        <p class="weight">SEND REQUEST <span>400 · actions and code</span></p>
+        <p class="weight medium">FIELD NOTES <span>500 · mock account labels</span></p>
+      </div>
+    </section>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · 72px display to 11px utility" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .list { padding: 12px 28px; }
+    .row { display: grid; grid-template-columns: 1fr 218px; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--taste-line); }
+    .row:last-child { border-bottom: 0; }
+    .sample { font: var(--style); letter-spacing: var(--track, normal); }
+    .label { color: var(--taste-muted); font: 11px/16px var(--taste-mono); }
+  </style>
+  <div class="list">
+    <div class="row"><span class="sample" style="--style:300 72px/72px var(--taste-serif);--track:-.02em;color:var(--taste-display)">Sound footing</span><span class="label">display · 300 · 72/72 · −.02em</span></div>
+    <div class="row"><span class="sample" style="--style:300 40px/44px var(--taste-serif);--track:-.05em">The working <em>capital</em></span><span class="label">section · 300 · 40/44 · −.05em</span></div>
+    <div class="row"><span class="sample" style="--style:300 32px/40px var(--taste-serif);--track:-.05em">Incoming funds</span><span class="label">open row · 300 · 32/40 · −.05em</span></div>
+    <div class="row"><span class="sample" style="--style:300 28px/33.6px var(--taste-sans)">Settlement accounts</span><span class="label">category · 300 · 28/33.6 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:300 24px/32px var(--taste-serif);--track:-.05em;color:var(--taste-muted)">Standing orders</span><span class="label">closed row · 300 · 24/32 · −.05em</span></div>
+    <div class="row"><span class="sample" style="--style:300 24px/32px var(--taste-sans)">A better way to reconcile</span><span class="label">story title · 300 · 24/32 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:300 20px/28px var(--taste-sans);color:var(--taste-ink-soft)">Move funds as your business grows.</span><span class="label">lead · 300 · 20/28 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 20px/26px var(--taste-sans)">Named accounts</span><span class="label">product title · 400 · 20/26 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 18px/26px var(--taste-sans)">Built-in reconciliation</span><span class="label">feature · 400 · 18/26 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 16px/24px var(--taste-sans)">See activity across all balances.</span><span class="label">body · 400 · 16/24 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 16px/20px var(--taste-sans);color:var(--taste-muted)">For finance teams</span><span class="label">description · 400 · 16/20 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 14px/21px var(--taste-mono)">"currency": "GBP"</span><span class="label">code · 400 · 14/21 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 14px/14px var(--taste-mono);--track:.06em">PLATFORM UPDATE</span><span class="label">notice · 400 · 14/14 · +.06em</span></div>
+    <div class="row"><span class="sample" style="--style:400 12px/16px var(--taste-mono);--track:.06em">CREATE ACCOUNT</span><span class="label">action · 400 · 12/16 · +.06em</span></div>
+    <div class="row"><span class="sample" style="--style:400 12px/12px var(--taste-mono)">API</span><span class="label">switch · 400 · 12/12 · 0</span></div>
+    <div class="row"><span class="sample" style="--style:400 11px/normal var(--taste-mono);--track:.06em">READ THE STORY</span><span class="label">micro · 400 · 11/normal · +.06em</span></div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · editorial headline and currency weather" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-display); }
+    .intro { padding: 60px 4.375% 40px; }
+    h2 { margin: 0; font: 300 72px/72px var(--taste-serif); letter-spacing: -.02em; }
+    p { max-width: 53%; margin: 24px 0 0; color: var(--taste-ink-soft); font: 300 20px/28px var(--taste-sans); }
+    .field { position: relative; border-block: 1px solid var(--taste-line); }
+    canvas { display: block; width: 100%; height: 252px; }
+    button { position: absolute; right: 16px; bottom: 14px; border: 1px solid var(--taste-line); border-radius: 9999px; padding: 6px 12px; background: var(--taste-ground); color: var(--taste-ink); font: 400 11px/16px var(--taste-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+    button:hover { background: var(--taste-line); }
+    button:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button { display: none; } }
+  </style>
+  <div class="intro">
+    <h2>Money in motion.<br>Ground to build on.</h2>
+    <p>Give customers a place to hold, move and manage money. Build the experience around the way they already work.</p>
+  </div>
+  <div class="field">
+    <canvas role="img" aria-label="An abstract, gently moving field of pound signs, dollar signs, slashes and dots"></canvas>
+    <button type="button">Pause</button>
+  </div>
+</template>
+
+<template id="actions" data-name="Button · filled stone and hairline pills" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); }
+    .states { display: grid; grid-template-columns: repeat(4, max-content); gap: 16px 12px; padding: 30px 24px; }
+    button { --fill: var(--taste-ground); --wash: var(--taste-line); isolation: isolate; position: relative; display: inline-flex; justify-content: center; align-items: center; gap: 6px; border: 0; border-radius: 9999px; padding: 12px 20px; background: var(--fill); color: var(--taste-ink); box-shadow: inset 0 0 0 1px var(--taste-line); font: 400 12px/16px var(--taste-mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+    .filled { --fill: var(--taste-action); --wash: #fdfcf9; color: var(--taste-ground); box-shadow: none; }
+    button::before { content: ""; z-index: -1; position: absolute; inset: 0; border-radius: inherit; background: var(--wash); transform: scaleX(0); transform-origin: right; transition: transform .3s ease; }
+    button:not(:disabled):hover::before, .hover::before, .press::before { transform: scaleX(1); transform-origin: left; }
+    button:not(:disabled):active::before, .press::before { background: color-mix(in srgb, var(--wash), var(--fill) 42%); }
+    .focus, button:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: .42; }
+    svg { width: 14px; height: 14px; }
+    @media (prefers-reduced-motion: reduce) { button::before { transition: none; } }
+  </style>
+  <div class="states">
+    <button class="filled" type="button">Start building <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 8h11m-5-5 5 5-5 5"/></svg></button>
+    <button class="filled hover" type="button" aria-label="Start building, hover preview">Start building</button>
+    <button class="filled press" type="button" aria-label="Start building, pressed preview">Start building</button>
+    <button class="filled" type="button" disabled>Start building</button>
+    <button type="button">Read the docs</button>
+    <button class="hover" type="button" aria-label="Read the docs, hover preview">Read the docs</button>
+    <button class="focus" type="button" aria-label="Read the docs, focus preview">Read the docs</button>
+    <button type="button" disabled>Read the docs</button>
+  </div>
+</template>
+
+<template id="accordion" data-name="Accordion · open and closed use cases" data-w="594">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink-soft); font: 400 16px/24px var(--taste-sans); }
+    .list { padding: 20px 28px 28px; }
+    details + details { border-top: 1px solid var(--taste-line); }
+    summary { list-style: none; padding: 16px 0; color: var(--taste-muted); font: 300 24px/32px var(--taste-serif); letter-spacing: -.05em; cursor: pointer; transition: color .3s, font-size .3s, line-height .3s; }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary { color: var(--taste-ink); font-size: 32px; line-height: 40px; }
+    summary:hover { color: var(--taste-ink); }
+    summary:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 2px; }
+    p { margin: 0 0 24px; max-width: 480px; }
+    ul { display: grid; gap: 10px; margin: 0; padding: 0 0 32px; list-style: none; }
+    li { display: flex; gap: 12px; align-items: center; }
+    svg { flex: 0 0 20px; height: 20px; stroke: currentColor; fill: none; }
+    @media (prefers-reduced-motion: reduce) { summary { transition: none; } }
+  </style>
+  <div class="list">
+    <details name="use-cases" open>
+      <summary>Marketplace payouts</summary>
+      <p>Keep seller funds in dedicated accounts and pay out from the same platform as orders settle.</p>
+      <ul>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 9h14m-10 3h3"/></svg>Dedicated balances</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14m-4-4 4 4-4 4m4 2H3m4-4-4 4 4 4"/></svg>Faster settlement</li>
+      </ul>
+    </details>
+    <details name="use-cases">
+      <summary>Expense platforms</summary>
+      <p>Give each team a balance and a clear record of what it spends.</p>
+    </details>
+    <details name="use-cases">
+      <summary>Membership services</summary>
+      <p>Keep renewal payments and member balances together as your service grows.</p>
+    </details>
+  </div>
+</template>
+
+<template id="product-row" data-name="List row · outlined icon with offset rule" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    a { display: grid; grid-template-columns: 52px 1fr; gap: 24px; align-items: start; padding: 16px 28px; color: inherit; text-decoration: none; }
+    a:hover .title { text-decoration: underline; text-underline-offset: 4px; }
+    a:focus-visible { outline: 2px solid var(--taste-action); outline-offset: -8px; }
+    .icon { display: grid; width: 52px; height: 52px; box-sizing: border-box; place-items: center; border: 1px solid #514e4b; border-radius: 4px; }
+    svg { width: 30px; height: 30px; }
+    .body { display: grid; gap: 4px; padding-bottom: 31px; border-bottom: 1px dashed var(--taste-line); }
+    .title { font-size: 20px; line-height: 26px; }
+    .description { color: var(--taste-muted); font-size: 16px; line-height: 20px; }
+  </style>
+  <a href="#settlement-details">
+    <span class="icon"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 9h20v14H4zm3 0V5h14v4M4 14h20m-11 4h6"/></svg></span>
+    <span class="body" id="settlement-details">
+      <span class="title">Settlement balances</span>
+      <span class="description">Give each payment stream a balance of its own</span>
+    </span>
+  </a>
+</template>
+
+<template id="view-toggle" data-name="Switch · compact UI and API selector" data-w="288">
+  <style>
+    :host { display: grid; place-items: center; background: var(--taste-ground); }
+    .sample { padding: 30px 24px; }
+    label { display: flex; align-items: center; padding: 2px 12px; gap: 12px; border: 1px solid var(--taste-line); border-radius: 12px; color: #c2bcb2; font: 400 12px/12px var(--taste-mono); cursor: pointer; }
+    input { appearance: none; display: grid; align-items: center; width: 36px; height: 20px; box-sizing: border-box; margin: 0; padding: 2px; border-radius: 9999px; background: var(--taste-panel); cursor: pointer; }
+    input::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #fdfcf9; transition: transform .2s ease; }
+    input:checked::before { transform: translateX(16px); }
+    label:has(input:not(:checked)) .ui, label:has(input:checked) .api { color: var(--taste-action); }
+    label:hover { color: var(--taste-ink); }
+    input:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 5px; }
+    @media (prefers-reduced-motion: reduce) { input::before { transition: none; } }
+  </style>
+  <div class="sample">
+    <label><span class="ui" aria-hidden="true">UI</span><input type="checkbox" role="switch" aria-label="API view"><span class="api" aria-hidden="true">API</span></label>
+  </div>
+</template>
+
+<template id="notice-motion" data-name="Motion · announcement ring" data-w="474">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 14px/14px var(--taste-mono); }
+    .notice { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 27px 26px; }
+    .message { display: flex; gap: 12px; align-items: center; letter-spacing: .06em; }
+    .dot { width: .5em; height: .5em; background: rgb(255 255 255 / .8); border-radius: 50%; animation: pulse 3s ease infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / .5); } 78%, 100% { box-shadow: 0 0 0 .5em transparent; } }
+    .notice:has(button[aria-pressed="true"]) .dot { animation-play-state: paused; }
+    button { border: 1px solid var(--taste-line); border-radius: 9999px; padding: 6px 12px; background: var(--taste-ground); color: var(--taste-ink); font: 400 11px/16px var(--taste-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+    button:hover { background: var(--taste-line); }
+    button:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } button { display: none; } }
+  </style>
+  <div class="notice">
+    <span class="message"><i class="dot"></i>FASTER PAYOUTS ARE LIVE <span aria-hidden="true">→</span></span>
+    <button type="button" aria-pressed="false">Pause</button>
+  </div>
+</template>
+
+<template id="layer-motion" data-name="Motion · stacked infrastructure layers" data-w="484">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .figure { position: relative; border-block: 1px solid var(--taste-line); background-image: radial-gradient(circle, #302e29 .8px, transparent 1px); background-size: 16px 16px; }
+    svg { display: block; width: 100%; height: auto; }
+    .layer { --edge: var(--taste-line); --detail: #656057; animation: separate 12s ease-in-out infinite backwards; animation-delay: var(--start); }
+    .marker { fill: #7bcac4; opacity: 0; animation: mark 12s ease-out infinite backwards; animation-delay: var(--start); }
+    @keyframes separate {
+      0%, 24%, 100% { --edge: var(--taste-line); --detail: #656057; transform: translateY(0); }
+      7%, 18% { --edge: var(--taste-muted); --detail: var(--taste-ink-soft); transform: translateY(-22px); }
+    }
+    @keyframes mark { 0%, 24%, 100% { opacity: 0; } 8%, 18% { opacity: 1; } }
+    .figure:has(button[aria-pressed="true"]) :is(.layer,.marker) { animation-play-state: paused; }
+    button { position: absolute; right: 16px; bottom: 14px; border: 1px solid var(--taste-line); border-radius: 9999px; padding: 6px 12px; background: var(--taste-ground); color: var(--taste-ink); font: 400 11px/16px var(--taste-mono); text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+    button:hover { background: var(--taste-line); }
+    button:focus-visible { outline: 2px solid var(--taste-action); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      .layer, .marker { animation: none; }
+      .top { --edge: var(--taste-muted); --detail: var(--taste-ink-soft); transform: translateY(-22px); }
+      .top .marker { opacity: 1; }
+      button { display: none; }
+    }
+  </style>
+  <div class="figure">
+    <svg viewBox="0 0 484 420" role="img" aria-label="Four outlined isometric plates depicting an interface, requests, ledger and settlement rails">
+      <defs>
+        <g id="plate" stroke="var(--edge)" stroke-linejoin="round">
+          <path d="m82 93 160-91 160 91v10l-160 91-160-91Z" fill="#11110f"/>
+          <path d="m82 93 160 91 160-91-160-91Z" fill="#0b0b0a"/>
+          <path d="M242 184v10" fill="none"/>
+        </g>
+      </defs>
+      <g transform="translate(0 196)"><g class="layer" style="--start:8s">
+        <use href="#plate"/>
+        <g transform="matrix(1 -.568 1 .568 101 93)" fill="none" stroke="var(--detail)">
+          <path d="M0 0h140v140H0Z M8 96h124v9H8Z M8 111h124v19H8Z M12 28h42v42H12Z M71 29h51m-51 11h51m-51 11h51m-51 11h51"/>
+          <path d="M16 116h109m-109 6h109" stroke-dasharray="3 3"/>
+        </g>
+        <circle class="marker" cx="382" cy="77" r="3"/>
+      </g></g>
+      <g transform="translate(0 144)"><g class="layer" style="--start:5.4s">
+        <use href="#plate"/>
+        <g transform="matrix(1 -.568 1 .568 101 93)" fill="none" stroke="var(--detail)">
+          <path d="M13 13h115v111H13Z M13 38h115m-115 21h115m-115 21h115m-115 21h115M88 38v86"/>
+          <path d="M23 29h37m-37 21h31m-31 21h44m-44 21h34m-34 21h28m50-63h13m-13 21h13m-13 21h13m-13 21h13" stroke-linecap="round" stroke-width="2"/>
+        </g>
+        <circle class="marker" cx="382" cy="77" r="3"/>
+      </g></g>
+      <g transform="translate(0 92)"><g class="layer" style="--start:2.8s">
+        <use href="#plate"/>
+        <g transform="matrix(1 -.568 1 .568 101 93)" fill="none" stroke="var(--detail)" stroke-width="3" stroke-linecap="round">
+          <path d="M16 25h34m-34 17h92m-80 17h66m-66 17h81m-81 17h57m-69 17h46"/>
+        </g>
+        <circle class="marker" cx="382" cy="77" r="3"/>
+      </g></g>
+      <g transform="translate(0 40)"><g class="layer top" style="--start:.2s">
+        <use href="#plate"/>
+        <g transform="matrix(1 -.568 1 .568 101 93)" fill="none" stroke="var(--detail)">
+          <path d="M1 1h138v138H1Z M24 14h102v27H24Z M24 54h29v16H24Z M62 54h29v16H62Z M99 54h27v16H99Z M24 83h102v44H24Z"/>
+          <path d="M13 15v111m21-30h74m-74 8h61m-61 8h39" stroke-dasharray="2 4"/>
+        </g>
+        <circle class="marker" cx="382" cy="77" r="3"/>
+      </g></g>
+    </svg>
+    <button type="button" aria-pressed="false">Pause</button>
+  </div>
+</template>
+
+<template id="developer-code" data-name="Code · request card with a dashed rule" data-w="496">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); }
+    article { margin: 28px; overflow: hidden; border: 1px solid var(--taste-line); border-radius: 4px; }
+    h3 { margin: 0 12px; padding: 12px 0; border-bottom: 1px dashed var(--taste-line); color: var(--taste-ink-soft); font: 400 12px/16px var(--taste-mono); letter-spacing: .06em; text-transform: uppercase; }
+    .comment, .key { color: var(--taste-muted); }
+    pre { margin: 0; padding: 10px 12px 18px; font: 400 14px/21px var(--taste-mono); white-space: pre; }
+    code { font: inherit; }
+    .command { color: var(--taste-positive); } .flag { color: #ed978f; } .variable { color: #c69cf3; }
+  </style>
+  <article>
+    <h3><span class="comment">//</span> Request</h3>
+    <pre><code><span class="command">curl</span> "<span class="variable">$API_URL</span>/v1/transfers" \
+  <span class="flag">-X</span> 'POST' \
+  <span class="flag">--data</span> '{
+    <span class="key">"destination":</span> "reserve",
+    <span class="key">"amount":</span> "125.00",
+    <span class="key">"currency":</span> "GBP"
+  }'</code></pre>
+  </article>
+</template>
+
+<template id="application" data-name="Application · payout receipt" data-w="550">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .card { margin: 28px; padding: 24px; border: 1px solid var(--taste-line); border-radius: 4px; }
+    .eyebrow { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 18px; padding-bottom: 12px; border-bottom: 1px dashed var(--taste-line); font: 400 12px/16px var(--taste-mono); letter-spacing: .06em; }
+    .status { display: flex; gap: 7px; align-items: center; color: var(--taste-positive); }
+    .status svg { width: 15px; height: 15px; }
+    h2 { margin: 0 0 8px; color: var(--taste-display); font: 300 40px/44px var(--taste-serif); letter-spacing: -.05em; }
+    p { margin: 0; color: var(--taste-ink-soft); font: 300 20px/28px var(--taste-sans); }
+    dl { margin: 24px 0 0; border-block: 1px solid var(--taste-line); }
+    dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; font: 400 16px/20px var(--taste-sans); }
+    dl div + div { border-top: 1px dashed var(--taste-line); }
+    dt { color: var(--taste-muted); }
+    dd { margin: 0; font: 400 14px/20px var(--taste-mono); }
+  </style>
+  <article class="card">
+    <div class="eyebrow"><span>TRANSFER · 0742</span><span class="status">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="m4.7 8 2 2 4.4-4" fill="none" stroke="var(--taste-ground)" stroke-width="1.3"/></svg>SETTLED
+    </span></div>
+    <h2>Payout complete.</h2>
+    <p>£2,450.00 reached North Wharf Studio.</p>
+    <dl>
+      <div><dt>From</dt><dd>Operating balance</dd></div>
+      <div><dt>Payment reference</dt><dd>INVOICE 042</dd></div>
+      <div><dt>Settlement</dt><dd>07 DEC · 09:42</dd></div>
+    </dl>
+  </article>
+</template>
+
+<script>
+taste.setup('source', (root) => {
+  const reference = root.querySelector('img');
+  const showMissing = () => {
+    reference.hidden = true;
+    root.querySelector('.missing').hidden = false;
+  };
+  if (reference.complete && !reference.naturalWidth) showMissing();
+  reference.addEventListener('error', showMissing, { once: true });
+});
+
+taste.setup('signature', (root) => {
+  const canvas = root.querySelector('canvas');
+  const button = root.querySelector('button');
+  const ctx = canvas.getContext('2d');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const mono = getComputedStyle(canvas).getPropertyValue('--taste-mono').trim();
+  let elapsed = 0;
+  let previous;
+  let frame;
+  let paused = false;
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * ratio);
+    const pixelHeight = Math.round(height * ratio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '11px ' + mono;
+    ctx.textBaseline = 'middle';
+
+    const progress = motion.matches ? 1 : Math.min((elapsed % 18_000) / 15_000, 1);
+    const phase = progress * 2 * Math.PI;
+    const marks = ['·', '/', '$', '£'];
+    const inks = ['#262522', '#3b3935', '#666159', '#a29b91'];
+
+    for (let row = 0; row * 14 < height; row++) {
+      for (let column = 0; column * 12 < width; column++) {
+        const x = column * 12;
+        const y = row * 14;
+        const noise = Math.sin(column * 127.1 + row * 311.7) * 43758.5453;
+        const grain = noise - Math.floor(noise);
+        const swell = .25 * Math.sin(x * .014 + Math.sin(y * .014 + x * .004) * 3.1 + phase);
+        const drift = .19 * Math.sin(x * .023 - y * .019 + phase * 2);
+        const ripple = .13 * Math.cos(x * .041 + y * .049 - phase);
+        const field = .38 + swell + drift + ripple + .28 * grain;
+        const mark = field > .80 && grain > .42 ? 3 : field > .64 ? 2 : field > .24 ? 1 : 0;
+        ctx.globalAlpha = .46 + .48 * grain;
+        ctx.fillStyle = inks[mark];
+        ctx.fillText(marks[mark], x + 2, y + 7);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(now) {
+    if (previous === undefined) previous = now;
+    if (now - previous >= 32) {
+      elapsed += Math.min(now - previous, 66);
+      previous = now;
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    previous = undefined;
+    draw();
+    if (!paused && !motion.matches) frame = requestAnimationFrame(tick);
+  }
+
+  button.addEventListener('click', () => {
+    paused = !paused;
+    button.textContent = paused ? 'Resume' : 'Pause';
+    syncMotion();
+  });
+  const observer = new ResizeObserver(draw);
+  observer.observe(canvas);
+  motion.addEventListener('change', syncMotion);
+  document.fonts.ready.then(draw);
+  syncMotion();
+
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    motion.removeEventListener('change', syncMotion);
+  };
+});
+
+for (const id of ['notice-motion', 'layer-motion']) {
+  taste.setup(id, (root) => {
+    const button = root.querySelector('button');
+    button.addEventListener('click', () => {
+      const paused = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(!paused));
+      button.textContent = paused ? 'Pause' : 'Resume';
+    });
+  });
+}
+</script>
+</body>
+</html>

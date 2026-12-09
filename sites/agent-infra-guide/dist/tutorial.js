@@ -107,6 +107,6 @@ const CHAPTERS = [
 
 const PACKAGE_STOPS = [
   ["Source folder", "skills/mobile-design/SKILL.md", "Present", "The project contains the skill, so direct source tests can see it."],
-  ["npm tarball", "package.json → files", "Missing", "The seeded files list allows two skill folders and leaves mobile-design out."],
+  ["npm tarball", "package.json → files", "Missing", "The seeded files list includes the other skill folders and leaves mobile-design out."],
   ["Installed CLI", "prath-stack init --skills mobile-design", "Fails", "The command can only access what the installed package contains."]
 ];

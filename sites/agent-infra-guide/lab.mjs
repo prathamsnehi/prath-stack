@@ -35,7 +35,10 @@ function setup() {
   const file = join(project, "package.json");
   const packageJson = JSON.parse(readFileSync(file, "utf8"));
   // Seed precisely one defect in the copy. The source project still ships all its skills.
-  packageJson.files = ["dist/", "skills/lean-code/", "skills/plan-critic/"];
+  const includedSkills = readdirSync(join(project, "skills"), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name !== "mobile-design")
+    .map(entry => `skills/${entry.name}/`);
+  packageJson.files = ["dist/", ...includedSkills];
   Object.assign(packageJson.scripts, {
     "lab:test": "node lab-check.mjs test",
     "verify:package": "node lab-check.mjs check",
@@ -56,7 +59,7 @@ A folder present in the source can still be absent from the npm package.
 - Run npm run verify:install for acceptance. From a fresh consumer directory,
   the packaged CLI must successfully install mobile-design.
 - The seeded failure is in the package file allowlist. Keep the TypeScript
-  implementation and the three skill folders unchanged.
+  implementation and the skill folders unchanged.
 `);
   console.log("Created .agent-infra-lab/project with a seeded packaging bug.");
 }

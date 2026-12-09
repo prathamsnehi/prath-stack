@@ -17,7 +17,10 @@ see "Choose agents"
 key " "
 key "\r"
 see "Choose skills"
-# Toggle the Essentials group off, then select plan-critic alone.
+see "essentials"
+see "mobile-design"
+see "ui-design"
+# Toggle the essentials group off, then select plan-critic alone.
 key " "
 key "\033\[B"
 key " "

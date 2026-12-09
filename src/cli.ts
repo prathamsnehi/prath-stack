@@ -100,7 +100,7 @@ async function main() {
   if (!chosen.size) {
     chosen = new Set(await ask<string[]>(ui.groupMultiselect<string>({
       message: "Choose skills (Space toggles a category or skill)",
-      options: Object.fromEntries(categories.map(c => [c.label, c.skills.map(s => ({
+      options: Object.fromEntries(categories.map(c => [c.id, c.skills.map(s => ({
         value: s.id, label: `${s.id} — ${s.summary}`,
       }))])),
       initialValues: categories.filter(c => c.selected).flatMap(c => ids(c.skills)),

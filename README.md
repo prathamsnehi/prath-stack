@@ -12,7 +12,9 @@ node dist/cli.js
 
 The wizard asks for a workspace, agents, and skills. Use the arrow keys to move, Space to toggle a category or skill, and Enter to continue. Review destinations before confirming. Ctrl+C cancels a prompt without writing.
 
-Essentials starts selected and includes `plan-critic` and `lean-code`. Mobile Design includes `mobile-design`. No agent starts selected.
+`essentials` starts selected and includes `plan-critic` and `lean-code`. The optional `mobile-design` category includes `mobile-design`. The optional `ui-design` category includes `extract-taste`, which turns visual references into editable design canvases. No agent starts selected.
+
+`extract-taste` is bundled with its MIT license and comes from Julien Thibeaut’s skills repository. [Source revision](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste)
 
 Codex and Cursor share `.agents/skills/`. Claude Code uses `.claude/skills/`. Other agents that scan these locations may also discover the skills. Each host decides when to use them. The CLI leaves workspace instructions alone.
 
@@ -21,6 +23,7 @@ Codex and Cursor share `.agents/skills/`. Claude Code uses `.claude/skills/`. Ot
 ```sh
 prath-stack
 prath-stack init --agents codex,cursor --categories essentials --dry-run
+prath-stack init --agents codex --categories ui-design --yes
 prath-stack init --agents claude-code --skills lean-code,mobile-design --dir ./app --yes
 ```
 
@@ -44,3 +47,9 @@ npm exec --package=/absolute/path/prath-stack-0.1.0.tgz -- prath-stack
 ```
 
 The terminal test uses Expect and skips if it is unavailable. To add a skill, place its self-contained folder under `skills/` and list it in `src/catalog.ts`.
+
+## Publish a release
+
+After the workflow is on GitHub, add a **GitHub Actions** trusted publisher in the [npm package settings](https://www.npmjs.com/package/prath-stack/access). Use owner `prathamsnehi`, repository `prath-stack`, and workflow filename `publish.yml`. Leave Environment blank and allow direct publishing with `npm publish`. [npm Trusted Publishing setup](https://docs.npmjs.com/trusted-publishers/)
+
+For each release, bump the version with `npm version patch --no-git-tag-version` or the appropriate minor or major bump. Commit the updated manifest and lockfile and merge them to `main`. The workflow skips versions already on npm. For a new version, it runs the tests, installs and checks the tarball, then publishes that same tarball. You can also run **Publish to npm** manually from `main`.

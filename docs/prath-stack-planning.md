@@ -1,6 +1,6 @@
 # prath-stack v1
 
-Build a workspace CLI with two selectable categories, **Essentials** and **Mobile Design**. Keep the skills independent of the coding agent and app framework. Give agents enough context to exercise judgment, then make the quality of their work visible.
+Build a workspace CLI with three selectable categories, `essentials`, `mobile-design`, and `ui-design`. Keep the skills independent of the coding agent and app framework. Give agents enough context to exercise judgment, then make the quality of their work visible.
 
 ## How we write skills
 
@@ -16,9 +16,10 @@ State the desired outcome, the preferences that change a decision, and the few b
 
 | Category | Skill | What it does |
 |---|---|---|
-| Essentials | [`plan-critic`](plan-critic.md) | Challenges substantive plans, researches consequential choices, and weighs better approaches against implementation and maintenance costs. |
-| Essentials | [`lean-code`](lean-code.md) | Keeps new code simple and complete. Allows small nearby refactors without approval when they simplify the feature and preserve the expected outcome. |
-| Mobile Design | [`mobile-design`](mobile-design.md) | Shapes the experience around the user’s immediate goal and learns from references Prath supplies. |
+| `essentials` | [`plan-critic`](skills/plan-critic.md) | Challenges substantive plans, researches consequential choices, and weighs better approaches against implementation and maintenance costs. |
+| `essentials` | [`lean-code`](skills/lean-code.md) | Keeps new code simple and complete. Allows small nearby refactors without approval when they simplify the feature and preserve the expected outcome. |
+| `mobile-design` | [`mobile-design`](skills/mobile-design.md) | Shapes the experience around the user’s immediate goal and learns from references Prath supplies. |
+| `ui-design` | [`extract-taste`](../skills/extract-taste/SKILL.md) | Captures a visual reference’s design in an editable canvas. |
 
 **Plan critique.** The lead challenges consequential decisions as it plans. Routine edits skip critique. Independent implementation review happens on request.
 
@@ -26,7 +27,7 @@ State the desired outcome, the preferences that change a decision, and the few b
 
 ## Workspace CLI
 
-The [TypeScript CLI](../README.md) installs only the selected skill folders. Automatic selection is up to the host. The wizard asks for the workspace and agents, then offers grouped category and individual skill toggles. Essentials starts selected.
+The [TypeScript CLI](../README.md) installs only the selected skill folders. Automatic selection is up to the host. The wizard asks for the workspace and agents, then offers grouped category and individual skill toggles. `essentials` starts selected.
 
 - [Codex](https://developers.openai.com/codex/skills) and [Cursor](https://cursor.com/docs/skills) share one copy under `.agents/skills/`. [Claude Code](https://code.claude.com/docs/en/skills) uses `.claude/skills/`.
 - The package includes a category catalog and unchanged `skills/<name>/` folders. Reruns skip identical folders and require interactive consent for replacement. Unselected skills and host instructions stay untouched.
