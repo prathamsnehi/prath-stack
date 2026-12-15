@@ -10,7 +10,7 @@ npm run build
 node dist/cli.js
 ```
 
-The wizard asks for a workspace, install directories, and skills. Use the arrow keys to move, Space to toggle a directory, category, or skill, and Enter to continue. Review destinations before confirming. Ctrl+C cancels a prompt without writing.
+The wizard asks for a workspace, install directories, and skills. Space toggles a directory. Enter opens one category; Space toggles that category’s skills, and Enter returns to the category list. Continue leaves the list. `essentials` starts selected. Review destinations before confirming. Ctrl+C cancels a prompt without writing.
 
 `essentials` starts selected and includes `plan-critic` and `lean-code`. The optional `mobile-design` category includes `mobile-design`. The optional `ui-design` category includes `extract-taste`, which turns visual references into editable design canvases. The optional `utils` category includes `socratic-tutor`, which tutors a topic by questioning until the user demonstrates mastery. No agent starts selected.
 

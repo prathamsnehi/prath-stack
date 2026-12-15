@@ -44,6 +44,40 @@ async function ask<T>(prompt: Promise<T | symbol>): Promise<T> {
   return answer;
 }
 
+async function chooseSkills(initial: Set<string>) {
+  const chosen = new Set(initial);
+  for (;;) {
+    const action = await ask<string>(ui.select({
+      message: "Choose a category",
+      options: [
+        ...categories.map(category => ({
+          value: category.id,
+          label: `${category.id} (${category.skills.filter(skill => chosen.has(skill.id)).length}/${category.skills.length})`,
+        })),
+        { value: "continue", label: "Continue" },
+      ],
+    }));
+    if (action === "continue") {
+      if (chosen.size) return chosen;
+      ui.log.warn("Select at least one skill.");
+      continue;
+    }
+    const category = categories.find(item => item.id === action);
+    if (!category) throw new Error(`Unknown category "${action}".`);
+    const picked = await ask<string[]>(ui.multiselect({
+      message: `${category.id} — Enter returns`,
+      options: category.skills.map(skill => ({
+        value: skill.id,
+        label: `${skill.id} — ${skill.summary}`,
+      })),
+      initialValues: category.skills.filter(skill => chosen.has(skill.id)).map(skill => skill.id),
+      required: false,
+    }));
+    for (const skill of category.skills) chosen.delete(skill.id);
+    for (const id of picked) chosen.add(id);
+  }
+}
+
 async function main() {
   const list = { type: "string", multiple: true } as const;
   const { values: opts, positionals } = parseArgs({
@@ -91,27 +125,19 @@ async function main() {
   console.log(`Workspace  ${base}\n${shared}`);
 
   if (!hosts.size) {
-    const labelWidth = Math.max(...agents.map(agent => agent.label.length));
     hosts = new Set(await ask<string[]>(ui.multiselect({
       message: "Choose directories",
       options: agents.map(agent => ({
         value: agent.id,
-        label: `${agent.label.padEnd(labelWidth)}  ${agent.root}/skills`,
+        label: `${agent.label} (${agent.root}/skills)`,
       })),
       required: true,
     })));
   }
   if (!chosen.size) {
-    chosen = new Set(await ask<string[]>(ui.groupMultiselect<string>({
-      message: "Choose skills",
-      options: Object.fromEntries(categories.map(category => [category.id, category.skills.map(skill => ({
-        value: skill.id,
-        label: skill.id,
-        hint: skill.summary,
-      }))])),
-      initialValues: categories.filter(category => category.selected).flatMap(category => ids(category.skills)),
-      required: true,
-    })));
+    chosen = await chooseSkills(new Set(
+      categories.filter(category => category.selected).flatMap(category => ids(category.skills)),
+    ));
   }
 
   const roots = new Set(agents.filter(a => hosts.has(a.id)).map(a => a.root));
