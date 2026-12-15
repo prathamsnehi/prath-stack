@@ -78,4 +78,5 @@ jobs:
             echo "::notice::main moved since this run started. The newer commit can publish."
             exit 0
           fi
+          # npm trusted publisher is prathamsnehi/prath-stack, workflow filename publish.yml.
           npm publish "$TARBALL" --access public --loglevel verbose
