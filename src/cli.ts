@@ -8,7 +8,7 @@ import { inspect, install, workspace } from "./install.js";
 
 const skills = categories.flatMap(c => c.skills);
 const ids = (items: { id: string }[]) => items.map(item => item.id);
-const shared = "Codex and Cursor share .agents/skills. Other agents may discover these folders too.";
+const shared = "Default and Codex use .agents/skills. Cursor uses .cursor/skills. Claude Code uses .claude/skills. Other agents may discover these folders too.";
 const help = `prath-stack [init] [options]
 
 Install skills into an existing workspace. Without flags, open the guided wizard.
@@ -42,6 +42,40 @@ async function ask<T>(prompt: Promise<T | symbol>): Promise<T> {
   const answer = await prompt;
   if (typeof answer === "symbol") throw new Cancelled();
   return answer;
+}
+
+async function chooseSkills(initial: Set<string>) {
+  const chosen = new Set(initial);
+  for (;;) {
+    const action = await ask<string>(ui.select({
+      message: "Choose a category",
+      options: [
+        ...categories.map(category => ({
+          value: category.id,
+          label: `${category.id} (${category.skills.filter(skill => chosen.has(skill.id)).length}/${category.skills.length})`,
+        })),
+        { value: "continue", label: "Continue" },
+      ],
+    }));
+    if (action === "continue") {
+      if (chosen.size) return chosen;
+      ui.log.warn("Select at least one skill.");
+      continue;
+    }
+    const category = categories.find(item => item.id === action);
+    if (!category) throw new Error(`Unknown category "${action}".`);
+    const picked = await ask<string[]>(ui.multiselect({
+      message: `${category.id} — Enter returns`,
+      options: category.skills.map(skill => ({
+        value: skill.id,
+        label: `${skill.id} — ${skill.summary}`,
+      })),
+      initialValues: category.skills.filter(skill => chosen.has(skill.id)).map(skill => skill.id),
+      required: false,
+    }));
+    for (const skill of category.skills) chosen.delete(skill.id);
+    for (const id of picked) chosen.add(id);
+  }
 }
 
 async function main() {
@@ -92,20 +126,18 @@ async function main() {
 
   if (!hosts.size) {
     hosts = new Set(await ask<string[]>(ui.multiselect({
-      message: "Choose agents (Space to toggle, Enter to continue)",
-      options: agents.map(a => ({ value: a.id, label: `${a.label}   ${a.root}/skills` })),
+      message: "Choose directories",
+      options: agents.map(agent => ({
+        value: agent.id,
+        label: `${agent.label} (${agent.root}/skills)`,
+      })),
       required: true,
     })));
   }
   if (!chosen.size) {
-    chosen = new Set(await ask<string[]>(ui.groupMultiselect<string>({
-      message: "Choose skills (Space toggles a category or skill)",
-      options: Object.fromEntries(categories.map(c => [c.id, c.skills.map(s => ({
-        value: s.id, label: `${s.id} — ${s.summary}`,
-      }))])),
-      initialValues: categories.filter(c => c.selected).flatMap(c => ids(c.skills)),
-      required: true,
-    })));
+    chosen = await chooseSkills(new Set(
+      categories.filter(category => category.selected).flatMap(category => ids(category.skills)),
+    ));
   }
 
   const roots = new Set(agents.filter(a => hosts.has(a.id)).map(a => a.root));

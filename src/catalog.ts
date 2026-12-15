@@ -1,6 +1,7 @@
 export const agents = [
+  { id: "default", label: "Default", root: ".agents" },
   { id: "codex", label: "Codex", root: ".agents" },
-  { id: "cursor", label: "Cursor", root: ".agents" },
+  { id: "cursor", label: "Cursor", root: ".cursor" },
   { id: "claude-code", label: "Claude Code", root: ".claude" },
 ];
 
@@ -22,6 +23,12 @@ export const categories = [
     id: "ui-design", selected: false,
     skills: [
       { id: "extract-taste", summary: "Turn a visual reference into an editable design canvas" },
+    ],
+  },
+  {
+    id: "utils", selected: false,
+    skills: [
+      { id: "socratic-tutor", summary: "Tutor a topic by questioning until mastery" },
     ],
   },
 ];
