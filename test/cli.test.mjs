@@ -24,15 +24,31 @@ function ok(result) {
 }
 const all = ["--agents", "codex,cursor,claude-code", "--categories", "essentials", "--skills", "lean-code,mobile-design"];
 
-test("preview, shared locations, combined selection and identical rerun", t => {
+test("preview, separate directories, combined selection and identical rerun", t => {
   const dir = fixture(t);
   assert.match(ok(run(dir, ...all, "--dry-run")), /Dry run/);
+  assert.match(ok(run(dir, ...all, "--dry-run")), /\.cursor\/skills/);
   assert.deepEqual(readdirSync(dir), []);
   writeFileSync(join(dir, "AGENTS.md"), "custom");
-  assert.match(ok(run(dir, "init", ...all, "--yes")), /Added 6/);
-  assert.deepEqual(readdirSync(dir).sort(), [".agents", ".claude", "AGENTS.md"]);
+  assert.match(ok(run(dir, "init", ...all, "--yes")), /Added 9/);
+  assert.deepEqual(readdirSync(dir).sort(), [".agents", ".claude", ".cursor", "AGENTS.md"]);
   assert.equal(readFileSync(join(dir, "AGENTS.md"), "utf8"), "custom");
-  assert.match(ok(run(dir, ...all, "--yes")), /skipped 6/);
+  assert.match(ok(run(dir, ...all, "--yes")), /skipped 9/);
+});
+
+test("cursor uses .cursor/skills and default shares .agents with codex", t => {
+  const cursor = fixture(t);
+  assert.match(ok(run(cursor, "--agents", "cursor", "--skills", "lean-code", "--yes")), /Added 1/);
+  assert.deepEqual(readdirSync(cursor), [".cursor"]);
+  assert.equal(
+    readFileSync(join(cursor, ".cursor/skills/lean-code/SKILL.md"), "utf8"),
+    readFileSync(join(root, "skills/lean-code/SKILL.md"), "utf8"),
+  );
+
+  const shared = fixture(t);
+  assert.match(ok(run(shared, "--agents", "default,codex", "--skills", "lean-code", "--yes")), /Added 1/);
+  assert.deepEqual(readdirSync(shared), [".agents"]);
+  assert.deepEqual(readdirSync(join(shared, ".agents/skills")), ["lean-code"]);
 });
 
 test("utils installs socratic-tutor and its license", t => {
@@ -68,7 +84,10 @@ test("invalid and incomplete unattended requests never write", t => {
     assert.equal(run(dir, ...args).status, 1);
   }
   assert.deepEqual(readdirSync(dir), []);
-  assert.match(ok(run(dir, "-h")), /--categories/);
+  const help = ok(run(dir, "-h"));
+  assert.match(help, /--categories/);
+  assert.match(help, /default, codex, cursor, claude-code/);
+  assert.match(help, /\.cursor\/skills/);
   assert.equal(ok(run(dir, "-v")).trim(), JSON.parse(readFileSync(join(root, "package.json"))).version);
 });
 
@@ -90,7 +109,8 @@ test("conflict preview includes removals and blocks unattended writes", t => {
 
 test("refuse linked parents, skill folders and nested links", t => {
   const external = fixture(t);
-  for (const rel of [".agents", ".agents/skills", ".agents/skills/lean-code", ".agents/skills/lean-code/sub"]) {
+  for (const rel of [".agents", ".agents/skills", ".agents/skills/lean-code", ".agents/skills/lean-code/sub",
+    ".cursor", ".cursor/skills", ".cursor/skills/lean-code"]) {
     const dir = fixture(t);
     const link = join(dir, rel);
     mkdirSync(join(link, ".."), { recursive: true });

@@ -13,7 +13,10 @@ proc finish {status} {
 spawn node $cli
 see "Workspace directory"
 key "$workspace\r"
-see "Choose agents"
+see "Choose directories"
+see "Default"
+see ".cursor/skills"
+see ".claude/skills"
 key " "
 key "\r"
 see "Choose skills"

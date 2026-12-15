@@ -28,9 +28,9 @@ State the desired outcome, the preferences that change a decision, and the few b
 
 ## Workspace CLI
 
-The [TypeScript CLI](../README.md) installs only the selected skill folders. Automatic selection is up to the host. The wizard asks for the workspace and agents, then offers grouped category and individual skill toggles. `essentials` starts selected.
+The [TypeScript CLI](../README.md) installs only the selected skill folders. Automatic selection is up to the host. The wizard asks for the workspace and install directories, then offers grouped category and individual skill toggles. `essentials` starts selected.
 
-- [Codex](https://developers.openai.com/codex/skills) and [Cursor](https://cursor.com/docs/skills) share one copy under `.agents/skills/`. [Claude Code](https://code.claude.com/docs/en/skills) uses `.claude/skills/`.
+- Default and [Codex](https://developers.openai.com/codex/skills) install one copy under `.agents/skills/`. [Cursor](https://cursor.com/docs/skills) uses `.cursor/skills/`. [Claude Code](https://code.claude.com/docs/en/skills) uses `.claude/skills/`.
 - The package includes a category catalog and unchanged `skills/<name>/` folders. Reruns skip identical folders and require interactive consent for replacement. Unselected skills and host instructions stay untouched.
 - No tracking file, hooks, background service, or project test runner is installed. npm publication is separate.
 

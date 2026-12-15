@@ -8,7 +8,7 @@ import { inspect, install, workspace } from "./install.js";
 
 const skills = categories.flatMap(c => c.skills);
 const ids = (items: { id: string }[]) => items.map(item => item.id);
-const shared = "Codex and Cursor share .agents/skills. Other agents may discover these folders too.";
+const shared = "Default and Codex use .agents/skills. Cursor uses .cursor/skills. Claude Code uses .claude/skills. Other agents may discover these folders too.";
 const help = `prath-stack [init] [options]
 
 Install skills into an existing workspace. Without flags, open the guided wizard.
@@ -91,19 +91,25 @@ async function main() {
   console.log(`Workspace  ${base}\n${shared}`);
 
   if (!hosts.size) {
+    const labelWidth = Math.max(...agents.map(agent => agent.label.length));
     hosts = new Set(await ask<string[]>(ui.multiselect({
-      message: "Choose agents (Space to toggle, Enter to continue)",
-      options: agents.map(a => ({ value: a.id, label: `${a.label}   ${a.root}/skills` })),
+      message: "Choose directories",
+      options: agents.map(agent => ({
+        value: agent.id,
+        label: `${agent.label.padEnd(labelWidth)}  ${agent.root}/skills`,
+      })),
       required: true,
     })));
   }
   if (!chosen.size) {
     chosen = new Set(await ask<string[]>(ui.groupMultiselect<string>({
-      message: "Choose skills (Space toggles a category or skill)",
-      options: Object.fromEntries(categories.map(c => [c.id, c.skills.map(s => ({
-        value: s.id, label: `${s.id} — ${s.summary}`,
+      message: "Choose skills",
+      options: Object.fromEntries(categories.map(category => [category.id, category.skills.map(skill => ({
+        value: skill.id,
+        label: skill.id,
+        hint: skill.summary,
       }))])),
-      initialValues: categories.filter(c => c.selected).flatMap(c => ids(c.skills)),
+      initialValues: categories.filter(category => category.selected).flatMap(category => ids(category.skills)),
       required: true,
     })));
   }
