@@ -12,9 +12,11 @@ node dist/cli.js
 
 The wizard asks for a workspace, agents, and skills. Use the arrow keys to move, Space to toggle a category or skill, and Enter to continue. Review destinations before confirming. Ctrl+C cancels a prompt without writing.
 
-`essentials` starts selected and includes `plan-critic` and `lean-code`. The optional `mobile-design` category includes `mobile-design`. The optional `ui-design` category includes `extract-taste`, which turns visual references into editable design canvases. No agent starts selected.
+`essentials` starts selected and includes `plan-critic` and `lean-code`. The optional `mobile-design` category includes `mobile-design`. The optional `ui-design` category includes `extract-taste`, which turns visual references into editable design canvases. The optional `utils` category includes `socratic-tutor`, which tutors a topic by questioning until the user demonstrates mastery. No agent starts selected.
 
 `extract-taste` is bundled with its MIT license and comes from Julien Thibeaut’s skills repository. [Source revision](https://github.com/ibelick/skills/tree/aa3806d9817883d1c9d7a0a31d14d22d2da06571/skills/extract-taste)
+
+`socratic-tutor` is bundled with its MIT license and comes from Jane Street’s agent skills repository. [Source revision](https://github.com/janestreet/agent_skills/tree/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor)
 
 Codex and Cursor share `.agents/skills/`. Claude Code uses `.claude/skills/`. Other agents that scan these locations may also discover the skills. Each host decides when to use them. The CLI leaves workspace instructions alone.
 
@@ -24,6 +26,7 @@ Codex and Cursor share `.agents/skills/`. Claude Code uses `.claude/skills/`. Ot
 prath-stack
 prath-stack init --agents codex,cursor --categories essentials --dry-run
 prath-stack init --agents codex --categories ui-design --yes
+prath-stack init --agents codex --categories utils --yes
 prath-stack init --agents claude-code --skills lean-code,mobile-design --dir ./app --yes
 ```
 

@@ -24,4 +24,10 @@ export const categories = [
       { id: "extract-taste", summary: "Turn a visual reference into an editable design canvas" },
     ],
   },
+  {
+    id: "utils", selected: false,
+    skills: [
+      { id: "socratic-tutor", summary: "Tutor a topic by questioning until mastery" },
+    ],
+  },
 ];

@@ -35,6 +35,19 @@ test("preview, shared locations, combined selection and identical rerun", t => {
   assert.match(ok(run(dir, ...all, "--yes")), /skipped 6/);
 });
 
+test("utils installs socratic-tutor and its license", t => {
+  const dir = fixture(t);
+  assert.match(ok(run(dir, "--agents", "codex", "--categories", "utils", "--yes")), /Added 1/);
+  const installed = join(dir, ".agents/skills");
+  assert.deepEqual(readdirSync(installed), ["socratic-tutor"]);
+  for (const file of ["SKILL.md", "LICENSE"]) {
+    assert.deepEqual(
+      readFileSync(join(installed, "socratic-tutor", file)),
+      readFileSync(join(root, "skills/socratic-tutor", file)),
+    );
+  }
+});
+
 test("ui-design installs extract-taste and its helper files", t => {
   const dir = fixture(t);
   assert.match(ok(run(dir, "--agents", "codex", "--categories", "ui-design", "--yes")), /Added 1/);

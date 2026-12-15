@@ -1,6 +1,6 @@
 # prath-stack v1
 
-Build a workspace CLI with three selectable categories, `essentials`, `mobile-design`, and `ui-design`. Keep the skills independent of the coding agent and app framework. Give agents enough context to exercise judgment, then make the quality of their work visible.
+Build a workspace CLI with four selectable categories, `essentials`, `mobile-design`, `ui-design`, and `utils`. Keep the skills independent of the coding agent and app framework. Give agents enough context to exercise judgment, then make the quality of their work visible.
 
 ## How we write skills
 
@@ -20,6 +20,7 @@ State the desired outcome, the preferences that change a decision, and the few b
 | `essentials` | [`lean-code`](skills/lean-code.md) | Keeps new code simple and complete. Allows small nearby refactors without approval when they simplify the feature and preserve the expected outcome. |
 | `mobile-design` | [`mobile-design`](skills/mobile-design.md) | Shapes the experience around the user’s immediate goal and learns from references Prath supplies. |
 | `ui-design` | [`extract-taste`](../skills/extract-taste/SKILL.md) | Captures a visual reference’s design in an editable canvas. |
+| `utils` | [`socratic-tutor`](../skills/socratic-tutor/SKILL.md) | Tutors a topic by questioning until the user demonstrates mastery. |
 
 **Plan critique.** The lead challenges consequential decisions as it plans. Routine edits skip critique. Independent implementation review happens on request.
 

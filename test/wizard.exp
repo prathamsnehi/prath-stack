@@ -20,6 +20,7 @@ see "Choose skills"
 see "essentials"
 see "mobile-design"
 see "ui-design"
+see "utils"
 # Toggle the essentials group off, then select plan-critic alone.
 key " "
 key "\033\[B"
