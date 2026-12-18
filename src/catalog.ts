@@ -3,6 +3,7 @@ export const agents = [
   { id: "codex", label: "Codex", root: ".agents" },
   { id: "cursor", label: "Cursor", root: ".cursor" },
   { id: "claude-code", label: "Claude Code", root: ".claude" },
+  { id: "kiro", label: "Kiro", root: ".kiro" },
 ];
 
 export const categories = [
