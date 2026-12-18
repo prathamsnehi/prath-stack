@@ -18,7 +18,7 @@ The wizard asks for a workspace, install directories, and skills. Space toggles 
 
 `socratic-tutor` is bundled with its MIT license and comes from Jane Street’s agent skills repository. [Source revision](https://github.com/janestreet/agent_skills/tree/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor)
 
-Default and Codex install to `.agents/skills/`. Cursor installs to `.cursor/skills/`. Claude Code uses `.claude/skills/`. Other agents that scan these locations may also discover the skills. Each host decides when to use them. The CLI leaves workspace instructions alone.
+Default and Codex install to `.agents/skills/`. Cursor installs to `.cursor/skills/`. Claude Code uses `.claude/skills/`. Kiro uses `.kiro/skills/`. Other agents that scan these locations may also discover the skills. Each host decides when to use them. The CLI leaves workspace instructions alone.
 
 ## Use the installed command
 
@@ -28,6 +28,7 @@ prath-stack init --agents default,cursor --categories essentials --dry-run
 prath-stack init --agents codex --categories ui-design --yes
 prath-stack init --agents codex --categories utils --yes
 prath-stack init --agents claude-code --skills lean-code,mobile-design --dir ./app --yes
+prath-stack init --agents kiro --categories essentials --yes
 ```
 
 `init` is optional. `--dir` defaults to the current directory. Combine comma-separated `--categories` and `--skills` to replace the default selection. See `--help` for names or `--version` for the package version.

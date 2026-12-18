@@ -8,7 +8,7 @@ import { inspect, install, workspace } from "./install.js";
 
 const skills = categories.flatMap(c => c.skills);
 const ids = (items: { id: string }[]) => items.map(item => item.id);
-const shared = "Default and Codex use .agents/skills. Cursor uses .cursor/skills. Claude Code uses .claude/skills. Other agents may discover these folders too.";
+const shared = "Default and Codex use .agents/skills. Cursor uses .cursor/skills. Claude Code uses .claude/skills. Kiro uses .kiro/skills. Other agents may discover these folders too.";
 const help = `prath-stack [init] [options]
 
 Install skills into an existing workspace. Without flags, open the guided wizard.

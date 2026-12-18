@@ -36,12 +36,20 @@ test("preview, separate directories, combined selection and identical rerun", t 
   assert.match(ok(run(dir, ...all, "--yes")), /skipped 9/);
 });
 
-test("cursor uses .cursor/skills and default shares .agents with codex", t => {
+test("host-specific skill directories including kiro", t => {
   const cursor = fixture(t);
   assert.match(ok(run(cursor, "--agents", "cursor", "--skills", "lean-code", "--yes")), /Added 1/);
   assert.deepEqual(readdirSync(cursor), [".cursor"]);
   assert.equal(
     readFileSync(join(cursor, ".cursor/skills/lean-code/SKILL.md"), "utf8"),
+    readFileSync(join(root, "skills/lean-code/SKILL.md"), "utf8"),
+  );
+
+  const kiro = fixture(t);
+  assert.match(ok(run(kiro, "--agents", "kiro", "--skills", "lean-code", "--yes")), /Added 1/);
+  assert.deepEqual(readdirSync(kiro), [".kiro"]);
+  assert.equal(
+    readFileSync(join(kiro, ".kiro/skills/lean-code/SKILL.md"), "utf8"),
     readFileSync(join(root, "skills/lean-code/SKILL.md"), "utf8"),
   );
 
@@ -86,8 +94,9 @@ test("invalid and incomplete unattended requests never write", t => {
   assert.deepEqual(readdirSync(dir), []);
   const help = ok(run(dir, "-h"));
   assert.match(help, /--categories/);
-  assert.match(help, /default, codex, cursor, claude-code/);
+  assert.match(help, /default, codex, cursor, claude-code, kiro/);
   assert.match(help, /\.cursor\/skills/);
+  assert.match(help, /\.kiro\/skills/);
   assert.equal(ok(run(dir, "-v")).trim(), JSON.parse(readFileSync(join(root, "package.json"))).version);
 });
 
