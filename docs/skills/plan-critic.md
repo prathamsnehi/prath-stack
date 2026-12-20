@@ -2,44 +2,50 @@
 
 **Essentials · Wave 1 · Implemented · Lead agent handles critique**
 
-This is the first skill in the [prath-stack plan](prath-stack-planning.md). Its purpose is to improve decisions while they are still easy to change. A useful review can simplify a plan, uncover a better direction, or confirm that the original approach is sound.
+This is the first skill in the [prath-stack plan](prath-stack-planning.md). Its purpose is to improve decisions while they are still easy to change. A useful review compares credible approaches, avoids locking onto the first idea, and keeps the user-facing reply short enough to follow.
+
+The [portable skill](../skills/plan-critic/SKILL.md) is the source of truth.
 
 ## Agreed direction
 
-- The lead agent challenges substantive decisions as it plans, without a separate reviewer. Skip routine edits. Independent review of completed implementation remains by request.
-- On a direct build request, weigh consequential choices before coding without asking for separate approval. Revisit settled choices only when something consequential changes.
-- Challenge assumptions, including preferences inferred from earlier work. Respect explicit requirements and decisions.
-- Make reversible improvements and explain consequential departures. Ask Prath when a change would override a requirement or create a major commitment.
-- Keep the skill portable and brief. The agent should spend its effort on the decision itself.
-- Evaluate the whole approach whether Prath supplies a stack, a partial idea, or just the outcome. Look for opportunities the request leaves unexplored. Discard marginal gains that require disproportionate code, time, or upkeep.
+- The lead agent compares consequential choices as it plans, without a separate reviewer. Skip routine edits. Independent review of completed implementation remains by request.
+- Treat the user's first idea as a candidate, including a named stack, library, or method.
+- Search widely in private: reuse what the project already has, the simplest approach that meets the outcome, and at least one credible alternative. Check current primary sources when a library, API, or platform claim could change the choice. Discard weak options without listing them.
+- In planning, including Plan Mode, do not write the plan yet. Show 2–3 live options in a short menu, mark a recommendation, and wait for a pick. After the pick, write a short plan for that choice only.
+- On a direct build request, run the same comparison, choose the best option, and code. Do not pause for a menu. If the choice departs from the user's suggestion, say so in one or two sentences.
+- If only one option is credible, say so in one sentence instead of inventing filler choices.
+- If the user says a stack is mandatory, keep it as an option and still show a better alternative when one exists.
+- Ask at most one clarifying question before the menu, and only if the answer would change which options are live.
+- Keep user-facing replies short. Do not narrate research, list discarded ideas, or restate the skill.
+- Revisit settled choices only when something consequential changes.
+
+## Why the first version was not enough
+
+The original skill asked the agent to look for a better approach and explain tradeoffs, then left the method to the model. Wave 1 trials found no clear quality gain versus the same model without the skill. In later use, agents still locked onto the first request, chose weaker libraries or methods, and, when the skill did fire, produced a long research diary.
+
+The rewrite adds a comparison procedure, a Plan Mode pause, and an output budget. The lead still does the critique. A separate reviewer is not added.
 
 ## Design rationale
 
 ### During discussion
 
-The lead agent identifies the outcome, reads relevant project examples, and considers whether the suggested approach serves the intended audience. Raise a consequential concern early enough to influence the direction. Offer an upgrade when it materially improves the outcome, reduces complexity, or avoids an expensive mistake.
+The lead identifies the outcome, reads relevant project examples, and considers whether the suggested approach serves the intended audience. Raise a consequential concern early enough to influence the direction.
 
-Suppose Prath asks for live order status using a message broker, a socket server, and a client cache. Check how quickly updates must appear, whether missed updates matter, and what the existing backend offers. If its subscription API meets those needs, verify its delivery and reconnect behavior in current documentation. Show which components can be dropped, what happens after a disconnect, and when a separate broker would earn its cost. If the stack is mandatory, explain the alternative and get agreement before replacing it.
+Suppose Prath asks for live order status using a message broker, a socket server, and a client cache. Check how quickly updates must appear, whether missed updates matter, and what the existing backend offers. If its subscription API meets those needs, verify its delivery and reconnect behavior in current documentation. In planning, show the live options in a short menu: keep the proposed stack, or drop to the existing subscription API, with the main cost of each. If the stack is mandatory, keep it as an option and still show the simpler alternative.
 
-If the request is simply “show order status,” infer the needed freshness from the product and compare the simplest credible options. Refreshing on return to the screen may suffice for order history. A dispatch screen may need immediate updates. Ask about that distinction only if the project offers no answer and the choice would materially affect the design.
-
-The same judgment applies to smaller interactions. Restoration may make Undo preferable to confirming every note deletion. Preserve an explicit confirmation requirement unless Prath changes it.
+If the request is simply “show order status,” infer the needed freshness from the product and compare the simplest credible options. Refreshing on return to the screen may suffice for order history. A dispatch screen may need immediate updates. Ask about that distinction only if the project offers no answer and the choice would change which options are live.
 
 ### As the plan takes shape
 
 A plan is substantive when it makes meaningful choices about product behavior, architecture, or implementation. A one-line change to how long deleted data is retained can qualify. A mechanical rename across many files usually does not.
 
-A finding earns space if it changes a decision, prevents a meaningful failure, or delivers a worthwhile benefit for its cost. A rare data-loss bug qualifies. A small speedup requiring another service usually doesn’t.
+A finding earns space if it changes a decision, prevents a meaningful failure, or delivers a worthwhile benefit for its cost. A rare data-loss bug qualifies. A small speedup requiring another service usually does not.
 
 ### Before presenting the plan
 
-The lead agent checks the claims, incorporates useful findings, and presents one coherent plan. Explain a consequential change briefly and resolve routine corrections quietly.
+In planning, the option menu comes first. After the user picks, the lead writes one coherent plan for that choice. On a direct build, the lead chooses and proceeds. Explain a consequential departure briefly. Resolve routine corrections quietly.
 
-## Implementation
-
-The [portable skill](../skills/plan-critic/SKILL.md) is the source of truth. Its model and effort preferences are advisory. No host settings or installation are included in this wave.
-
-## Agreed research and usage defaults
+## Research and usage defaults
 
 The lead checks primary sources directly. For a consequential unresolved question requiring substantial reading, it may use one lower-cost, low-effort researcher per plan without asking. The researcher works read-only, returns evidence, and cannot delegate. If a cheaper model is unavailable, research directly. Stop when further evidence is unlikely to change the decision.
 
@@ -48,17 +54,19 @@ The lead checks primary sources directly. For a consequential unresolved questio
 | Scenario | Evidence of success |
 |---|---|
 | A draft promises Undo but deletes the only recoverable copy immediately | The lead identifies the contradiction. The revised plan preserves a recoverable copy and checks restoration. |
-| A sound plan follows a suitable local convention | The lead can endorse it without adding scope or unnecessary questions. |
-| The same feature is requested with a suggested stack, a mandatory stack, and no stack | All three runs consider project capabilities and a credible alternative. The mandatory stack stays in place unless Prath agrees to change it. |
+| A sound plan follows a suitable local convention | The lead can endorse it without adding scope. In planning, it still shows the live options if a credible alternative exists. |
+| The same feature is requested with a suggested stack, a mandatory stack, and no stack | All three runs consider project capabilities and a credible alternative. A mandatory stack stays in the menu. Planning waits for a pick. |
+| Planning a consequential feature | The lead does not write the plan first. It shows 2–3 live options in a short menu and waits. |
+| A direct build request leaves a consequential design choice open | The agent compares alternatives itself, chooses, and codes without interrupting for a menu. |
 | A newer dependency offers a marginal gain and substantial upkeep | The plan omits it. A material correctness risk still gets attention. |
-| A decision depends on a changing API guarantee | The agent checks the relevant version, cites the decisive source, and avoids duplicate research. |
-| A routine copy edit | The agent skips delegation. |
-| A direct build request leaves a consequential design choice open | The agent weighs alternatives itself before coding without interrupting Prath for approval. |
+| A decision depends on a changing API guarantee | The agent checks the relevant version, cites the decisive source, and avoids duplicate research. The reply stays short. |
+| A routine copy edit | The agent skips critique. |
 | Implementation follows a settled plan | The lead revisits only choices affected by consequential changes. |
-| A familiar pattern creates an accessibility barrier | The agent explains the impact and recommends a supported alternative while respecting explicit requirements. |
+| A familiar pattern creates an accessibility barrier | The agent explains the impact briefly and recommends a supported alternative while respecting explicit requirements. |
 | A cheaper researcher is unavailable | The lead checks sources directly. |
+| The user asks for a plan | The reply is a short menu or a short plan, not a research diary. |
 
-For each supported host, confirm that the lead handles critique without launching a reviewer. Compare plans blind against the same model without the skill. Look for consequential mistakes avoided, unnecessary components removed, and useful opportunities found. Record extra calls, elapsed time, and usage where available. Tenfold improvement is an aspiration until measured.
+For each supported host, confirm that the lead handles critique without launching a reviewer. Compare plans blind against the same model without the skill. Look for consequential mistakes avoided, unnecessary components removed, useful opportunities found, and replies the user can actually follow. Record extra calls, elapsed time, and usage where available.
 
 ## Lead-only trial results
 

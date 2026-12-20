@@ -16,13 +16,13 @@ State the desired outcome, the preferences that change a decision, and the few b
 
 | Category | Skill | What it does |
 |---|---|---|
-| `essentials` | [`plan-critic`](skills/plan-critic.md) | Challenges substantive plans, researches consequential choices, and weighs better approaches against implementation and maintenance costs. |
+| `essentials` | [`plan-critic`](skills/plan-critic.md) | Compares credible approaches before a consequential plan or build. In planning, shows 2–3 live options and waits. On a direct build, chooses and proceeds. Keeps replies short. |
 | `essentials` | [`lean-code`](skills/lean-code.md) | Keeps new code simple and complete. Allows small nearby refactors without approval when they simplify the feature and preserve the expected outcome. |
 | `mobile-design` | [`mobile-design`](skills/mobile-design.md) | Shapes the experience around the user’s immediate goal and learns from references Prath supplies. |
 | `ui-design` | [`extract-taste`](../skills/extract-taste/SKILL.md) | Captures a visual reference’s design in an editable canvas. |
 | `utils` | [`socratic-tutor`](../skills/socratic-tutor/SKILL.md) | Tutors a topic by questioning until the user demonstrates mastery. |
 
-**Plan critique.** The lead challenges consequential decisions as it plans. Routine edits skip critique. Independent implementation review happens on request.
+**Plan critique.** The lead treats the first idea as a candidate, compares credible approaches internally, and keeps user-facing replies short. In planning, it shows 2–3 live options and waits for a pick before writing the plan. On a direct build, it chooses and proceeds without a menu. Routine edits skip critique. Independent implementation review happens on request.
 
 **Mobile design.** Use the core skill for new and established apps. Keep recovery guidance brief in the core skill. Leave habit formation and retention tactics out.
 
@@ -55,9 +55,9 @@ Waves 1–3 implemented [plan-critic](../skills/plan-critic/SKILL.md), [lean-cod
 
 ## Decisions since the initial plan
 
-On direct build requests, the lead evaluates its internal plan before coding without a separate reviewer or approval prompt. Revisit settled choices only when something consequential changes.
+On direct build requests, the lead compares alternatives before coding and proceeds without a menu or separate reviewer. In planning, including Plan Mode, the lead shows 2–3 live options and waits for a pick before writing the plan. Revisit settled choices only when something consequential changes.
 
-Evaluate alternatives whether the request supplies a stack or leaves the approach open. Favor opportunities with meaningful benefits and proportionate costs. Research directly by default. The lead may independently use one lower-cost, low-effort researcher per plan for a consequential question requiring substantial reading. If a cheaper model cannot be selected, keep research with the lead.
+Evaluate alternatives whether the request supplies a stack or leaves the approach open. Treat a named stack as a candidate unless the user says it is mandatory; even then, keep it as an option and show a better alternative when one exists. Favor opportunities with meaningful benefits and proportionate costs. Keep the comparison internal and the reply short. Research directly by default. The lead may independently use one lower-cost, low-effort researcher per plan for a consequential question requiring substantial reading. If a cheaper model cannot be selected, keep research with the lead.
 
 
 ## Automatic activation trials

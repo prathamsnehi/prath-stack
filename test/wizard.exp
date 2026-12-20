@@ -27,7 +27,7 @@ see "Continue"
 # Open essentials, turn lean-code off, and return.
 key "\r"
 see "Enter returns"
-see "plan-critic — Challenge consequential planning decisions"
+see "plan-critic — Compare approaches, then pick with the user in planning"
 key "\033\[B"
 key " "
 key "\r"
