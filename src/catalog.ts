@@ -10,7 +10,7 @@ export const categories = [
   {
     id: "essentials", selected: true,
     skills: [
-      { id: "plan-critic", summary: "Challenge consequential planning decisions" },
+      { id: "plan-critic", summary: "Compare approaches, then pick with the user in planning" },
       { id: "lean-code", summary: "Write simple, readable, complete code" },
     ],
   },
